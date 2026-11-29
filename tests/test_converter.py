@@ -17,6 +17,7 @@ This module contains tests for converting circuits for PennyLane IBMQ devices.
 
 # pylint: disable=too-many-positional-arguments
 import sys
+import warnings
 from typing import cast
 
 import pennylane as qp
@@ -27,12 +28,12 @@ from pennylane.core import QuantumScript
 from pennylane.measurements import MidMeasureMP
 from pennylane.wires import Wires
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
-from qiskit.circuit import Parameter, ParameterVector
+from qiskit.circuit import Gate, Parameter, ParameterVector
 from qiskit.circuit import library as lib
 from qiskit.circuit.classical import expr
 from qiskit.circuit.library import DraperQFTAdder
 from qiskit.circuit.parametervector import ParameterVectorElement
-from qiskit.quantum_info import SparsePauliOp
+from qiskit.quantum_info import Operator, SparsePauliOp
 
 from pennylane_qiskit.converter import (
     _check_parameter_bound,
@@ -909,12 +910,95 @@ class TestConverterUtils:
         assert params == {a: 0.5, b: 0.3, c: 0.4}
 
 
+def _assert_equal_up_to_global_phase(u, v):
+    """Checks that two unitaries are equal up to a global phase."""
+    phase = np.vdot(u.flatten(), v.flatten())
+    assert np.isclose(abs(phase), u.shape[0])
+    assert np.allclose(u * phase / abs(phase), v)
+
+
+class TestCustomGateDefinitions:
+    """Tests that custom gates and instructions without a matrix are loaded from their
+    definition instead of being dropped."""
+
+    @staticmethod
+    def _custom_gates():
+        x_def = QuantumCircuit(1)
+        x_def.x(0)
+
+        asym_def = QuantumCircuit(2)
+        asym_def.h(0)
+        asym_def.cx(0, 1)
+        asym_def.rz(0.3, 1)
+        asym = asym_def.to_gate(label="asym")
+
+        nested_def = QuantumCircuit(2)
+        nested_def.append(asym, [1, 0])
+        nested_def.x(0)
+
+        return [
+            (x_def.to_gate(label="g"), [0], 1),
+            (x_def.to_instruction(label="inst"), [0], 1),
+            (asym, [2, 0], 3),
+            (nested_def.to_gate(label="nested"), [0, 1], 2),
+            (DraperQFTAdder(2), [0, 1, 2, 3], 4),
+        ]
+
+    @pytest.mark.parametrize("idx", range(5))
+    def test_custom_gate_matches_qiskit_operator(self, idx):
+        """Tests that the loaded circuit implements the same operator as the Qiskit circuit
+        and that no 'not supported' warning is raised."""
+        gate, qubits, num_qubits = self._custom_gates()[idx]
+        qc = QuantumCircuit(num_qubits)
+        qc.append(gate, qubits)
+
+        with warnings.catch_warnings():
+            warnings.filterwarnings("error", message=".*is not supported by")
+            loaded = load(qc)
+            # Qiskit orders basis states little-endian, so compare on reversed wires
+            pl_matrix = qp.matrix(loaded, wire_order=list(reversed(range(num_qubits))))()
+
+        _assert_equal_up_to_global_phase(pl_matrix, Operator(qc).data)
+
+    def test_custom_gate_with_trainable_parameter(self):
+        """Tests that a custom gate whose definition depends on a circuit Parameter
+        stays differentiable."""
+        theta = Parameter("theta")
+        definition = QuantumCircuit(2)
+        definition.rx(theta, 0)
+        definition.cx(0, 1)
+
+        qc = QuantumCircuit(2)
+        qc.append(definition.to_gate(label="custom"), [0, 1])
+
+        loaded = load(qc, measurements=qp.expval(qp.Z(1)))
+        dev = qp.device("default.qubit", wires=2)
+
+        @qp.qnode(dev)
+        def circuit(x):
+            return loaded(x)
+
+        x = np.array(0.7, requires_grad=True)
+        assert np.isclose(circuit(x), np.cos(0.7))
+        assert np.isclose(qp.grad(circuit)(x), -np.sin(0.7))
+
+    def test_custom_gate_from_qasm(self):
+        """Tests the example from the issue: a gate defined in a QASM program."""
+        qasm = 'OPENQASM 2.0;\ninclude "qelib1.inc";\ngate g a { x a; }\nqreg q[1];\ng q[0];\n'
+        loaded = load_qasm(qasm, measurements=qp.probs(wires=0))
+        dev = qp.device("default.qubit", wires=1)
+
+        assert np.allclose(qp.QNode(loaded, dev)(), [0, 1])
+
+
 class TestConverterWarningsAndErrors:
     """Tests that the converter.load function emits warnings and errors."""
 
     def test_template_not_supported(self, recorder):
-        """Tests that a warning is raised if an unsupported instruction was reached."""
-        qc = DraperQFTAdder(3)
+        """Tests that a warning is raised if an instruction has neither a matrix nor a
+        definition."""
+        qc = QuantumCircuit(1)
+        qc.append(Gate("opaque", 1, []), [0])
 
         quantum_circuit = load(qc)
         params = []

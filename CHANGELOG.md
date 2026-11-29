@@ -36,6 +36,11 @@
 * Fixed conversion of Qiskit `GlobalPhaseGate` to PennyLane when `GlobalPhase` does not accept `wires`.
   [(#724)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/724)
 
+* Custom Qiskit gates and instructions that have no matrix, such as gates created with
+  `QuantumCircuit.to_gate()` or defined in a QASM program, are now loaded from their definition
+  instead of being silently dropped with a warning.
+  [(#XXX)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/XXX)
+
 ### Contributors ✍️
 
 This release contains contributions from (in alphabetical order):
@@ -43,6 +48,7 @@ This release contains contributions from (in alphabetical order):
 Runor Agbaire
 Yushao Chen
 Marcus Edwards
+Sümeyye Nur Esin
 Daniel Haag
 
 ---
