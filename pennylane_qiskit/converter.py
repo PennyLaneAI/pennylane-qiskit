@@ -581,11 +581,20 @@ def load(quantum_circuit: QuantumCircuit, measurements=None):
                         operation_class = qp.QubitUnitary
 
                 except (AttributeError, QiskitError):
-                    warnings.warn(
-                        f"{__name__}: The {instruction_name} instruction is not supported by PennyLane,"
-                        " and has not been added to the template.",
-                        UserWarning,
-                    )
+                    definition = getattr(instruction, "definition", None)
+                    if definition is not None and not instruction.num_clbits:
+                        # Custom gates and instructions have no matrix, but their definition
+                        # is a circuit we can load recursively onto the same wires.
+                        definition_params = {**(params or {}), **unbound_params} or None
+                        load(definition, measurements=None)(
+                            params=definition_params, wires=operation_wires
+                        )
+                    else:
+                        warnings.warn(
+                            f"{__name__}: The {instruction_name} instruction is not supported by"
+                            " PennyLane, and has not been added to the template.",
+                            UserWarning,
+                        )
 
             # Check if it is a conditional operation or conditional instruction
             if isinstance(instruction, ControlFlowOp):
