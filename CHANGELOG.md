@@ -39,7 +39,7 @@
 * Custom Qiskit gates and instructions that have no matrix, such as gates created with
   `QuantumCircuit.to_gate()` or defined in a QASM program, are now loaded from their definition
   instead of being silently dropped with a warning.
-  [(#XXX)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/XXX)
+  [(#736)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/736)
 
 ### Contributors ✍️
 
