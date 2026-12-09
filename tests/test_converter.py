@@ -2188,8 +2188,8 @@ class TestControlOpIntegration:
                 qp.cond(mint1 >= 2, qp.PauliX)([0])
                 qp.cond(mint1 < 2, qp.PauliX)([1])
             elif cond_type == "expr3":
-                qp.cond(mint1 <= mint2, qp.PauliX)([0])
-                qp.cond(mint1 > mint2, qp.PauliX)([1])
+                qp.cond(mint2 > mint1, qp.PauliX)([0])
+                qp.cond(mint2 <= mint1, qp.PauliX)([1])
 
             qp.Barrier([0, 1, 2, 3, 4])
 
