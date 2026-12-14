@@ -27,7 +27,7 @@ classifiers = [
 ]
 license =  "Apache-2.0"
 dependencies  = [
-    "qiskit>=2.0.0,<=2.3.0",
+    "qiskit>=2.0.0,<2.7",
     "qiskit-aer~=0.17.2",
     "qiskit-ibm-runtime~=0.50.0",
     "pennylane>=0.44.0",
@@ -152,6 +152,5 @@ include = ["pennylane_qiskit"]
 [project.entry-points."pennylane.io"]
 qiskit = "pennylane_qiskit:load"
 qiskit_op = "pennylane_qiskit:load_pauli_op"
-qiskit_noise = "pennylane_qiskit:load_noise_model"
 qasm = "pennylane_qiskit:load_qasm"
 qasm_file = "pennylane_qiskit:load_qasm_from_file"

@@ -4,6 +4,9 @@
 
 ### Improvements 🛠
 
+* Raised the Qiskit upper version bound to `<2.7`.
+  [(#719)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/719)
+
 * Updated tests to stop using deprecated shots kwarg on the device.
   [(#708)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/708)
 
@@ -16,6 +19,10 @@
   [(#715)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/715)
 
 ### Breaking changes 💔
+
+* Removed `load_noise_model` and the `qiskit_noise` entry point, since PennyLane is removing
+  `NoiseModel` and the `pennylane.noise` module.
+  [(#731)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/731)
 
 * Support for Python 3.11 has been removed.
   [(#716)](https://github.com/PennyLaneAI/pennylane-qiskit/pull/716)
@@ -34,7 +41,9 @@
 This release contains contributions from (in alphabetical order):
 
 Runor Agbaire
+Yushao Chen
 Marcus Edwards
+Daniel Haag
 Prarthana M A
 
 ---
