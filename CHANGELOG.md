@@ -44,6 +44,7 @@ Runor Agbaire
 Yushao Chen
 Marcus Edwards
 Daniel Haag
+Prarthana M A
 
 ---
 # Release 0.45.0
