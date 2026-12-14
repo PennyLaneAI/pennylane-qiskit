@@ -35,6 +35,7 @@ This release contains contributions from (in alphabetical order):
 
 Runor Agbaire
 Marcus Edwards
+Prarthana M A
 
 ---
 # Release 0.45.0
