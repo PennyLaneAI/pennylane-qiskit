@@ -30,7 +30,7 @@ dependencies  = [
     "qiskit>=2.0.0,<2.7",
     "qiskit-aer~=0.17.2",
     "qiskit-ibm-runtime~=0.50.0",
-    "pennylane>=0.44.0",
+    "pennylane2>=2.0.0.dev0",
     "sympy",
     "networkx>=2.2",
 ]
@@ -52,7 +52,6 @@ docs = [
     "sphinx-automodapi==0.22.0",
     "sphinx==9.0",
     "pennylane-sphinx-theme",
-    "pennylane @ git+https://github.com/PennyLaneAI/pennylane.git@main",
 ]
 base = [
     "annotated-types==0.7.0",
@@ -82,7 +81,7 @@ base = [
     "opt-einsum==3.4.0",
     "orjson==3.13.0",
     "packaging==26.0",
-    "pennylane>=0.44.0",
+    "pennylane2>=2.0.0.dev0",
     "pennylane-lightning>=0.44.0",
     "psutil==7.2.1",
     "pybase64==1.5.1",
@@ -119,7 +118,6 @@ ci = [
     "pytest-cov",
     "pytest-mock",
     "flaky",
-    "pennylane @ git+https://github.com/PennyLaneAI/pennylane.git",
 ]
 
 dev = [
@@ -143,13 +141,12 @@ version = {attr = "pennylane_qiskit._version.__version__"}
 [tool.setuptools.packages.find]
 include = ["pennylane_qiskit"]
 
-[project.entry-points."pennylane.plugins"]
+[project.entry-points."pennylane2.plugins"]
 "qiskit.remote" = "pennylane_qiskit:RemoteDevice"
 "qiskit.aer" = "pennylane_qiskit:AerDevice"
-"qiskit.basicaer" = "pennylane_qiskit:BasicAerDevice"
 "qiskit.basicsim" = "pennylane_qiskit:BasicSimulatorDevice"
 
-[project.entry-points."pennylane.io"]
+[project.entry-points."pennylane2.io"]
 qiskit = "pennylane_qiskit:load"
 qiskit_op = "pennylane_qiskit:load_pauli_op"
 qasm = "pennylane_qiskit:load_qasm"

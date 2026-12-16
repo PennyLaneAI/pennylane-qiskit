@@ -10,7 +10,7 @@ You can instantiate a ``'qiskit.aer'`` device for PennyLane with:
 
 .. code-block:: python
 
-    import pennylane as qp
+    import pennylane2 as qp
     dev = qp.device('qiskit.aer', wires=2)
 
 This device can then be used just like other devices for the definition and evaluation of QNodes within PennyLane.
@@ -107,7 +107,7 @@ from a `Qiskit tutorial <https://qiskit.github.io/qiskit-aer/tutorials/4_custom_
 
 .. code-block:: python
 
-    import pennylane as qp
+    import pennylane2 as qp
 
     import qiskit
     from qiskit_aer import noise

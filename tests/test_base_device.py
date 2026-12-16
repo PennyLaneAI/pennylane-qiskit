@@ -20,12 +20,12 @@ This module contains tests for the base Qiskit device for the new PennyLane devi
 from unittest.mock import Mock, patch
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 import pytest
 from flaky import flaky
-from pennylane import numpy as pnp
-from pennylane.core import QuantumScript
-from pennylane.exceptions import PennyLaneDeprecationWarning
+from pennylane2 import numpy as pnp
+from pennylane2.core import QuantumScript
+from pennylane2.exceptions import PennyLaneDeprecationWarning
 from pydantic_core import ValidationError
 from qiskit import QuantumCircuit, transpile
 

@@ -19,13 +19,13 @@ This module contains tests for converting circuits for PennyLane IBMQ devices.
 import sys
 from typing import cast
 
-import pennylane as qp
+import pennylane2 as qp
 import pytest
-from pennylane import I, X, Y, Z
-from pennylane import numpy as np
-from pennylane.core import QuantumScript
-from pennylane.measurements import MidMeasureMP
-from pennylane.wires import Wires
+from pennylane2 import I, X, Y, Z
+from pennylane2 import numpy as np
+from pennylane2.core import QuantumScript
+from pennylane2.measurements import MidMeasureMP
+from pennylane2.wires import Wires
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.circuit import Parameter, ParameterVector
 from qiskit.circuit import library as lib

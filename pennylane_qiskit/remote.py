@@ -54,7 +54,7 @@ class RemoteDevice(QiskitDevice):
 
     .. code-block:: python
 
-        import pennylane as qp
+        import pennylane2 as qp
         from qiskit_ibm_runtime import QiskitRuntimeService
 
         service = QiskitRuntimeService()
@@ -75,7 +75,7 @@ class RemoteDevice(QiskitDevice):
 
     .. code-block:: python
 
-        import pennylane as qp
+        import pennylane2 as qp
         from qiskit_aer import AerSimulator
 
         backend = AerSimulator()
@@ -124,7 +124,7 @@ class RemoteDevice(QiskitDevice):
 
     .. code-block:: python
 
-        import pennylane as qp
+        import pennylane2 as qp
         from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 
         backend = FakeManilaV2()

@@ -38,7 +38,7 @@ jobs:
 
       - name: Install Plugin
         run: |
-          pip install git+https://github.com/PennyLaneAI/pennylane-qiskit.git@${{ github.ref }}
+          pip install .
           pip freeze
 
       - name: Run standard Qiskit plugin tests
@@ -66,7 +66,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools>=75.8.1
           pip install setuptools build
-          pip install git+https://github.com/PennyLaneAI/pennylane.git
           pip install --group ci
           pip install wheel pytest pytest-cov pytest-mock pytest-benchmark flaky --upgrade
 
@@ -77,10 +76,10 @@ jobs:
 
       - name: Run tests
         run: |
-          pl-device-test --device=qiskit.basicsim --tb=short --skip-ops --shots=20000 --device-kwargs backend=basic_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=20000 --device-kwargs backend=qasm_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=statevector_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=unitary_simulator
+          pl2-device-test --device=qiskit.basicsim --tb=short --skip-ops --shots=20000 --device-kwargs backend=basic_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=20000 --device-kwargs backend=qasm_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=statevector_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=unitary_simulator
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4

@@ -22,9 +22,9 @@ from functools import partial, reduce
 from typing import Any
 
 import numpy as np
-import pennylane as qp
-import pennylane.ops as pennylane_ops
-from pennylane.tape.tape import rotations_and_diagonal_measurements
+import pennylane2 as qp
+import pennylane2.ops as pennylane_ops
+from pennylane2.transforms.diagonalize_measurements import rotations_and_diagonal_measurements
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.circuit import (
     Barrier,
@@ -448,7 +448,7 @@ def load(quantum_circuit: QuantumCircuit, measurements=None):
         .. code-block:: python
 
             from qiskit.circuit import Parameter, QuantumCircuit
-            import pennylane as qp
+            import pennylane2 as qp
 
             a = Parameter("alpha")
             b = Parameter("beta")
