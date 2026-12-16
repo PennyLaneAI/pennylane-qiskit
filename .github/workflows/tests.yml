@@ -34,12 +34,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools>=75.8.1
           pip install --group ci
-          pip freeze
 
       - name: Install Plugin
         run: |
           pip install .
-          pip freeze
+
+      - name: Show installed dependencies
+        run: |
+          python -m pip list
+          python -m pip freeze | sed -n '/ @ git+/p'
 
       - name: Run standard Qiskit plugin tests
         # Run the standard tests with the most recent version of Qiskit
@@ -73,6 +76,11 @@ jobs:
         run: |
           python -m build
           pip install dist/pennylane*.whl
+
+      - name: Show installed dependencies
+        run: |
+          python -m pip list
+          python -m pip freeze | sed -n '/ @ git+/p'
 
       - name: Run tests
         run: |

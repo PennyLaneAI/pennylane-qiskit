@@ -118,6 +118,7 @@ ci = [
     "pytest-cov",
     "pytest-mock",
     "flaky",
+    "pennylane2 @ git+https://github.com/PennyLaneAI/pennylane.git@main",
 ]
 
 dev = [
