@@ -1473,7 +1473,9 @@ class TestConverterIntegration:
             pl_circuit_loader(params={phi_param: phi, theta_param: theta})
             return qp.expval(qp.PauliZ(0))
 
-        have_phi_gradient, have_theta_gradient = qp.grad(circuit, argnums=(0, 1))(phi_val, theta_val)
+        have_phi_gradient, have_theta_gradient = qp.grad(circuit, argnums=(0, 1))(
+            phi_val, theta_val
+        )
         want_phi_gradient, want_theta_gradient = [-2], [-1, -2, -3]
         assert np.allclose(have_phi_gradient, want_phi_gradient, **tol)
         assert np.allclose(have_theta_gradient, want_theta_gradient, **tol)
