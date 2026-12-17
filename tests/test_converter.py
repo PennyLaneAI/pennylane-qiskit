@@ -19,10 +19,11 @@ This module contains tests for converting circuits for PennyLane IBMQ devices.
 import sys
 from typing import cast
 
+import jax.numpy as jnp
+import numpy as np
 import pennylane2 as qp
 import pytest
 from pennylane2 import I, X, Y, Z
-from pennylane2 import numpy as np
 from pennylane2.core import QuantumScript
 from pennylane2.measurements import MidMeasureMP
 from pennylane2.wires import Wires
@@ -1410,7 +1411,7 @@ class TestConverterIntegration:
             return qp.expval(qp.PauliX(0) @ qp.PauliY(2))
 
         dcircuit = qp.grad(circuit, 0)
-        res = dcircuit([theta, phi, varphi])
+        res = dcircuit(jnp.array([theta, phi, varphi]))
         expected = [
             np.cos(theta) * np.sin(phi) * np.sin(varphi),
             np.sin(theta) * np.cos(phi) * np.sin(varphi),
@@ -1425,7 +1426,7 @@ class TestConverterIntegration:
         qiskit_circuit = QuantumCircuit(1)
 
         theta_param = ParameterVector("θ", 2)
-        theta_val = np.array([np.pi / 4, np.pi / 16])
+        theta_val = jnp.array([np.pi / 4, np.pi / 16])
 
         qiskit_circuit.rx(theta_param[0], 0)
         qiskit_circuit.rx(theta_param[1] * 4, 0)
@@ -1449,10 +1450,10 @@ class TestConverterIntegration:
         qiskit_circuit = QuantumCircuit(1)
 
         theta_param = ParameterVector("θ", 3)
-        theta_val = np.array([3 * np.pi / 16, np.pi / 64, np.pi / 96])
+        theta_val = jnp.array([3 * np.pi / 16, np.pi / 64, np.pi / 96])
 
         phi_param = Parameter("φ")
-        phi_val = np.array(np.pi / 8)
+        phi_val = jnp.array(np.pi / 8)
 
         # Apply an instruction with a regular parameter.
         qiskit_circuit.rx(phi_param, 0)
@@ -1472,7 +1473,9 @@ class TestConverterIntegration:
             pl_circuit_loader(params={phi_param: phi, theta_param: theta})
             return qp.expval(qp.PauliZ(0))
 
-        have_phi_gradient, have_theta_gradient = qp.grad(circuit)(phi_val, theta_val)
+        have_phi_gradient, have_theta_gradient = qp.grad(circuit, argnums=(0, 1))(
+            phi_val, theta_val
+        )
         want_phi_gradient, want_theta_gradient = [-2], [-1, -2, -3]
         assert np.allclose(have_phi_gradient, want_phi_gradient, **tol)
         assert np.allclose(have_theta_gradient, want_theta_gradient, **tol)
@@ -1487,7 +1490,7 @@ class TestConverterIntegration:
         theta = 0.53
         phi = -1.23
         varphi = 0.8654
-        params = [qp.numpy.tensor(theta), qp.numpy.tensor(phi), qp.numpy.tensor(varphi)]
+        params = [jnp.array(theta), jnp.array(phi), jnp.array(varphi)]
 
         qc.rx(qiskit_params[0], 0)
         qc.rx(qiskit_params[1], 1)
@@ -1534,8 +1537,8 @@ class TestConverterIntegration:
             load(qc)({a: a_val, b: b_val}, wires=(0, 1))
             return qp.expval(qp.PauliZ(0)), qp.expval(qp.PauliX(1))
 
-        x = np.array(0.1, requires_grad=True)
-        y = np.array(0.2, requires_grad=True)
+        x = jnp.array(0.1)
+        y = jnp.array(0.2)
 
         res = circuit(x, y)
         res_expected = [np.cos(x + np.cos(y)), np.sin(x * y)]
@@ -1545,7 +1548,7 @@ class TestConverterIntegration:
         def cost(x, y):
             return qp.math.stack(circuit(x, y))
 
-        jac = qp.jacobian(cost)(x, y)
+        jac = qp.jacobian(cost, argnums=(0, 1))(x, y)
 
         jac_expected = [
             [-np.sin(x + np.cos(y)), np.cos(x * y) * y],

@@ -58,7 +58,6 @@ base = [
     "antlr4-python3-runtime==4.13.2",
     "appdirs==1.4.4",
     "astunparse==1.6.3",
-    "autograd==1.8.0",
     "cachetools==6.2.4",
     "certifi==2026.1.4",
     "cffi==2.0.0",
