@@ -19,11 +19,11 @@ This module contains tests for the base Qiskit device for the new PennyLane devi
 
 from unittest.mock import Mock, patch
 
+import jax.numpy as jnp
 import numpy as np
 import pennylane2 as qp
 import pytest
 from flaky import flaky
-from pennylane2 import numpy as pnp
 from pennylane2.core import QuantumScript
 from pennylane2.exceptions import PennyLaneDeprecationWarning
 from pydantic_core import ValidationError
@@ -709,7 +709,7 @@ class TestTrackerFunctionality:
         dev = qp.device("default.qubit", wires=1)
         qiskit_dev = QiskitDevice(wires=1, backend=AerSimulator())
 
-        x = pnp.array(0.1, requires_grad=True)
+        x = jnp.array(0.1)
 
         @qp.set_shots(10000)
         @qp.qnode(dev, diff_method="parameter-shift")

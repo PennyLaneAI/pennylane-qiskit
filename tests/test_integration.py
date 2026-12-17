@@ -19,13 +19,14 @@ This module contains integration tests for PennyLane IBMQ devices.
 import sys
 from functools import partial
 
+import jax
+import jax.numpy as jnp
 import numpy as np
 import pennylane2 as qp
 import pytest
 import qiskit
 import qiskit_aer
 from conftest import state_backends
-from pennylane2.numpy import tensor
 from qiskit.providers import QiskitBackendNotFoundError
 from qiskit.providers.basic_provider import BasicProvider
 
@@ -182,7 +183,7 @@ class TestDeviceIntegration:
             backend="qasm_simulator",
         )
 
-        weights = np.random.random((depth, n_qubits)).flatten()
+        weights = jnp.array(np.random.random((depth, n_qubits)).flatten())
 
         # Want to get expectation value and gradient
         exp_sampled = qp.QNode(ansatz, dev_qsk, diff_method="parameter-shift")
@@ -452,7 +453,7 @@ class TestPLTemplates:
 
     def test_tensor_unwrapped_gradient_no_error(self, monkeypatch):
         """Tests that the gradient calculation of a circuit that contains a
-        RandomLayers template taking a PennyLane tensor as differentiable
+        RandomLayers template taking a JAX array as differentiable
         argument executes without error.
 
         The main aim of the test is to check that unwrapping a single element
@@ -465,14 +466,14 @@ class TestPLTemplates:
             qp.templates.layers.RandomLayers(phi, wires=list(range(4)))
             return qp.expval(qp.PauliZ(0))
 
-        phi = qp.numpy.tensor([[0.04439891, 0.14490549, 3.29725643, 2.51240058]])
+        phi = jnp.array([[0.04439891, 0.14490549, 3.29725643, 2.51240058]])
 
         # Check that the jacobian executes without errors
         qp.jacobian(circuit)(phi)
 
     def test_single_gate_parameter(self, monkeypatch):
-        """Test that when supplied a PennyLane tensor, a QNode passes an
-        unwrapped tensor as the argument to a gate taking a single parameter"""
+        """Test that when supplied a JAX array, a QNode passes a
+        scalar array as the argument to a gate taking a single parameter"""
         dev = qp.device("qiskit.aer", wires=4)
 
         @qp.qnode(dev)
@@ -482,7 +483,7 @@ class TestPLTemplates:
                     qp.RX(x, wires=idx)
             return qp.expval(qp.PauliZ(0))
 
-        phi = tensor([[0.04439891, 0.14490549, 3.29725643, 2.51240058]])
+        phi = jnp.array([[0.04439891, 0.14490549, 3.29725643, 2.51240058]])
         tape = qp.workflow.construct_tape(circuit)(phi)
         ops = tape.operations
         for i in range(phi.shape[1]):
@@ -490,12 +491,11 @@ class TestPLTemplates:
             assert ops[i].name == "RX"
             assert len(ops[i].parameters) == 1
 
-            # Test that the gate parameter is a PennyLane tensor
-            assert isinstance(ops[i].parameters[0], tensor)
+            assert isinstance(ops[i].parameters[0], jax.Array)
 
     def test_multiple_gate_parameter(self):
-        """Test that when supplied a PennyLane tensor, a QNode passes arguments
-        as unwrapped tensors to a gate taking multiple parameters"""
+        """Test that when supplied a JAX array, a QNode passes arguments
+        as scalar arrays to a gate taking multiple parameters"""
         dev = qp.device("qiskit.aer", wires=1)
 
         @qp.qnode(dev)
@@ -504,7 +504,7 @@ class TestPLTemplates:
                 qp.Rot(*x, wires=idx)
             return qp.expval(qp.PauliZ(0))
 
-        phi = tensor([[0.04439891, 0.14490549, 3.29725643]])
+        phi = jnp.array([[0.04439891, 0.14490549, 3.29725643]])
 
         tape = qp.workflow.construct_tape(circuit)(phi)
         ops = tape.operations
@@ -512,12 +512,7 @@ class TestPLTemplates:
         assert ops[0].name == "Rot"
         assert len(ops[0].parameters) == 3
 
-        # Test that the gate parameters are PennyLane tensors,
-        assert isinstance(ops[0].parameters[0], tensor)
-
-        assert isinstance(ops[0].parameters[1], tensor)
-
-        assert isinstance(ops[0].parameters[2], tensor)
+        assert all(isinstance(param, jax.Array) for param in ops[0].parameters)
 
 
 class TestInverses:
@@ -642,19 +637,16 @@ class TestBatchExecution:
             qp.CNOT(wires=[0, 1])
             return qp.expval(qp.PauliZ(0) @ qp.PauliX(1) @ qp.PauliZ(2))
 
-        x = qp.numpy.array(0.543, requires_grad=True)
-        y = qp.numpy.array(0.123, requires_grad=True)
+        x = jnp.array(0.543)
+        y = jnp.array(0.123)
 
-        res = qp.grad(circuit)(x, y)
+        res = qp.grad(circuit, argnums=(0, 1))(x, y)
         expected = np.array([[-np.sin(y) * np.sin(x), np.cos(y) * np.cos(x)]])
         assert np.allclose(res, expected, **tol)
 
-        # Check that QiskitDeviceLegacy.batch_execute was called twice
-        assert spy1.call_count == 2
-
-        # Check that run was called twice: for the partial derivatives and for
-        # running the circuit
-        assert spy2.call_count == 2
+        # JAX batches the forward pass and shifted circuits together.
+        assert spy1.call_count == 1
+        assert spy2.call_count == 1
 
     def test_tracker(self):
         """Tests the device tracker with batch execution."""
@@ -666,7 +658,7 @@ class TestBatchExecution:
             qp.RX(x, wires=0)
             return qp.expval(qp.PauliZ(0))
 
-        x = tensor(0.1, requires_grad=True)
+        x = jnp.array(0.1)
 
         with qp.Tracker(dev) as tracker:
             qp.grad(circuit)(x)
@@ -674,8 +666,8 @@ class TestBatchExecution:
         expected = {
             "executions": [1, 1, 1],
             "shots": [100, 100, 100],
-            "batches": [1, 1],
-            "batch_len": [1, 2],
+            "batches": [1],
+            "batch_len": [3],
         }
 
         assert tracker.history == expected
