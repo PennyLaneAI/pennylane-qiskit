@@ -18,7 +18,7 @@ This module contains some configuration for PennyLane IBMQ devices.
 import os
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 import pytest
 from qiskit_ibm_runtime import QiskitRuntimeService
 

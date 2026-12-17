@@ -9,7 +9,7 @@ that can be accessed in this plugin through:
 
 .. code-block:: python
 
-    import pennylane as qp
+    import pennylane2 as qp
     dev = qp.device('qiskit.basicsim', wires=2)
 
 This device uses the Qiskit ``BasicSimulator`` backend from the

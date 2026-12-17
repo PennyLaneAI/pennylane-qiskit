@@ -20,12 +20,12 @@ import sys
 from functools import partial
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 import pytest
 import qiskit
 import qiskit_aer
 from conftest import state_backends
-from pennylane.numpy import tensor
+from pennylane2.numpy import tensor
 from qiskit.providers import QiskitBackendNotFoundError
 from qiskit.providers.basic_provider import BasicProvider
 
@@ -255,6 +255,22 @@ class TestLoadIntegration:
 
     # pylint: disable=implicit-str-concat
     hadamard_qasm = "OPENQASM 2.0;" 'include "qelib1.inc";' "qreg q[1];" "h q[0];"
+
+    @pytest.mark.parametrize("device_name", ["qiskit.basicsim", "qiskit.aer"])
+    def test_execute_converted_circuit_on_qiskit_device(self, device_name):
+        """Discover the device and converter through PennyLane 2 and execute a circuit."""
+        qiskit_circuit = qiskit.QuantumCircuit(1)
+        qiskit_circuit.x(0)
+        converted_circuit = qp.from_qiskit(qiskit_circuit)
+        device = qp.device(device_name, wires=1)
+
+        @qp.set_shots(10)
+        @qp.qnode(device)
+        def circuit():
+            converted_circuit()
+            return qp.expval(qp.Z(0))
+
+        assert circuit() == -1
 
     def test_load_qiskit_circuit(self):
         """Test that the default load function works correctly."""

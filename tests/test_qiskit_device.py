@@ -18,9 +18,9 @@ This module contains tests qiskit devices for PennyLane IBMQ devices.
 from unittest.mock import Mock
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 import pytest
-from pennylane.core import QuantumScript
+from pennylane2.core import QuantumScript
 from qiskit.providers import BackendV2
 from qiskit_aer import noise
 from qiskit_ibm_runtime.fake_provider import FakeManilaV2

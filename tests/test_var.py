@@ -16,7 +16,7 @@ This module contains tests for computing variances on PennyLane IBMQ devices.
 """
 
 import numpy as np
-import pennylane as qp
+import pennylane2 as qp
 
 # pylint: disable=too-many-positional-arguments
 import pytest

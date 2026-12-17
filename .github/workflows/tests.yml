@@ -34,12 +34,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools>=75.8.1
           pip install --group ci
-          pip freeze
 
       - name: Install Plugin
         run: |
-          pip install git+https://github.com/PennyLaneAI/pennylane-qiskit.git@${{ github.ref }}
-          pip freeze
+          pip install .
+
+      - name: Show installed dependencies
+        run: |
+          python -m pip list
+          python -m pip freeze | sed -n '/ @ git+/p'
 
       - name: Run standard Qiskit plugin tests
         # Run the standard tests with the most recent version of Qiskit
@@ -66,7 +69,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools>=75.8.1
           pip install setuptools build
-          pip install git+https://github.com/PennyLaneAI/pennylane.git
           pip install --group ci
           pip install wheel pytest pytest-cov pytest-mock pytest-benchmark flaky --upgrade
 
@@ -75,12 +77,17 @@ jobs:
           python -m build
           pip install dist/pennylane*.whl
 
+      - name: Show installed dependencies
+        run: |
+          python -m pip list
+          python -m pip freeze | sed -n '/ @ git+/p'
+
       - name: Run tests
         run: |
-          pl-device-test --device=qiskit.basicsim --tb=short --skip-ops --shots=20000 --device-kwargs backend=basic_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=20000 --device-kwargs backend=qasm_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=statevector_simulator
-          pl-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=unitary_simulator
+          pl2-device-test --device=qiskit.basicsim --tb=short --skip-ops --shots=20000 --device-kwargs backend=basic_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=20000 --device-kwargs backend=qasm_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=statevector_simulator
+          pl2-device-test --device=qiskit.aer --tb=short --skip-ops --shots=None --device-kwargs backend=unitary_simulator
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4

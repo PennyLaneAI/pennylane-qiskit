@@ -22,9 +22,9 @@ import inspect
 import warnings
 
 import numpy as np
-from pennylane.devices import QubitDevice
-from pennylane.exceptions import DeviceError
-from pennylane.measurements import ClassicalShadowMP, CountsMP, SampleMP, ShadowExpvalMP
+from pennylane2.devices import QubitDevice
+from pennylane2.exceptions import DeviceError
+from pennylane2.measurements import ClassicalShadowMP, CountsMP, SampleMP, ShadowExpvalMP
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.compiler import transpile
 from qiskit.converters import circuit_to_dag, dag_to_circuit
@@ -63,7 +63,7 @@ class QiskitDeviceLegacy(QubitDevice, abc.ABC):
     """
 
     name = "Qiskit PennyLane plugin"
-    pennylane_requires = ">=0.44.0"
+    pennylane_requires = ">=2.0.0.dev0"
     version = __version__
     plugin_version = __version__
     author = "Xanadu"

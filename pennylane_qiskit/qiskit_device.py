@@ -27,21 +27,21 @@ from functools import wraps
 from typing import Union
 
 import numpy as np
-import pennylane as qp
-from pennylane import CompilePipeline, transform
-from pennylane.core import QuantumScript
-from pennylane.devices import Device
-from pennylane.devices.execution_config import ExecutionConfig
-from pennylane.devices.modifiers.simulator_tracking import simulator_tracking
-from pennylane.devices.preprocess import (
+import pennylane2 as qp
+from pennylane2 import CompilePipeline, transform
+from pennylane2.core import QuantumScript
+from pennylane2.devices import Device
+from pennylane2.devices.execution_config import ExecutionConfig
+from pennylane2.devices.modifiers.simulator_tracking import simulator_tracking
+from pennylane2.devices.preprocess import (
     decompose,
     validate_device_wires,
     validate_measurements,
     validate_observables,
 )
-from pennylane.measurements import ExpectationMP, VarianceMP
-from pennylane.transforms import broadcast_expand, split_non_commuting
-from pennylane.typing import Result, ResultBatch
+from pennylane2.measurements import ExpectationMP, VarianceMP
+from pennylane2.transforms import broadcast_expand, split_non_commuting
+from pennylane2.typing import Result, ResultBatch
 from qiskit.compiler import transpile
 from qiskit_ibm_runtime import EstimatorV2 as Estimator
 from qiskit_ibm_runtime import SamplerV2 as Sampler
@@ -126,7 +126,7 @@ def qiskit_session(device, **kwargs):
 
     .. code-block:: python
 
-        import pennylane as qp
+        import pennylane2 as qp
         from pennylane_qiskit import qiskit_session
         from qiskit_ibm_runtime import QiskitRuntimeService
 
@@ -159,7 +159,7 @@ def qiskit_session(device, **kwargs):
 
     .. code-block:: python
 
-        import pennylane as qp
+        import pennylane2 as qp
         from pennylane_qiskit import qiskit_session
         from qiskit_ibm_runtime import QiskitRuntimeService, Session
 

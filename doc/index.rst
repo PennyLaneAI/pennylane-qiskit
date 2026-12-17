@@ -41,7 +41,7 @@ For example, the ``'qiskit.aer'`` device with two wires is called like this:
 
 .. code-block:: python
 
-    import pennylane as qp
+    import pennylane2 as qp
     dev = qp.device('qiskit.aer', wires=2)
 
 
