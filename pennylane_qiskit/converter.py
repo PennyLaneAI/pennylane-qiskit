@@ -1166,15 +1166,15 @@ def _expr_eval_clregs(clbits, expr_func, bitwise=False):
         condition_res: corresponding mid-circuit measurements to be used in ``qp.cond``
     """
     clreg1, clreg2 = clbits
-    # Make both the bits of the same width with padding
-    # We swap the registers so that we only have to pad right one.
-    if len(clreg1) < len(clreg2):
-        clreg1, clreg2 = clreg2, clreg1
-    clreg2 = [0] * (len(clreg2) - len(clreg1)) + clreg2
 
     # For bitwise operations we need to work with individual bits
     # So we build an integer form 'after' performing the operation.
     if bitwise:
+        # AND, OR and XOR are commutative. Put the longer register first
+        # and zero-extend the shorter register at its most significant end.
+        if len(clreg1) < len(clreg2):
+            clreg1, clreg2 = clreg2, clreg1
+        clreg2 = clreg2 + [0] * (len(clreg1) - len(clreg2))
         condition_res = sum(
             2**idx * expr_func(meas1, meas2)
             for idx, (meas1, meas2) in enumerate(zip(clreg1, clreg2))
