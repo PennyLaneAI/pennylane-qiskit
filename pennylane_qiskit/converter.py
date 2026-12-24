@@ -253,10 +253,6 @@ def _extract_variable_refs(params: dict[Parameter, Any]) -> dict[Parameter, Any]
     if params is not None:
         for k, v in params.items():
             if qp.math.requires_grad(v):
-                # Values can be arrays of size 1, need to extract the Python scalar
-                # (this can happen e.g. when indexing into a PennyLane numpy array)
-                if isinstance(v, np.ndarray) and v.size == 1:
-                    v = v.item()
                 variable_refs[k] = v
 
     return variable_refs  # map qiskit parameters to trainable parameter values
@@ -358,7 +354,7 @@ def _get_operation_params(instruction, unbound_params) -> list:
                         f_args.append(argument)
 
                 f_expr = p.sympify()
-                f = lambdify(f_params, f_expr, modules=qp.numpy)
+                f = lambdify(f_params, f_expr, modules="jax")
 
                 operation_params.append(f(*f_args))
             else:  # needed for qiskit<0.43.1
